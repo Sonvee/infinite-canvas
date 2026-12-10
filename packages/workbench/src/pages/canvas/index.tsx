@@ -16,6 +16,7 @@ import { workbenchMessageOptions } from "@workbench/components/ui/sonner";
 import "./canvas-library.css";
 
 export default function CanvasPage() {
+    const appTitle = typeof window !== "undefined" ? window.__APP_CONFIG__?.app_title?.trim() || "无限画布" : "无限画布";
     const exportProjects = useProjectExport();
 
     const navigate = useNavigate();
@@ -72,7 +73,7 @@ export default function CanvasPage() {
                 <header className="flex flex-wrap items-end justify-between gap-4 border-b border-stone-200 pb-6 dark:border-stone-800">
                     <div>
                         <p className="text-xs text-stone-500">画布库</p>
-                        <h1 className="mt-3 text-3xl font-semibold">无限画布</h1>
+                        <h1 className="mt-3 text-3xl font-semibold">{appTitle}</h1>
                     </div>
                     <div className="flex flex-wrap items-center gap-2">
                         {selectedIds.length ? (

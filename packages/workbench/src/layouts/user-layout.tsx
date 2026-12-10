@@ -23,8 +23,15 @@ import { workspaceBinding } from "@workbench/lib/plugins/registry";
 import { usePluginStore } from "@workbench/stores/use-plugin-store";
 import { usePluginViewScope } from "@workbench/hooks/use-plugin-view-scope";
 
+declare global {
+    interface Window {
+        __APP_CONFIG__?: { app_title?: string };
+    }
+}
+
+const configuredAppTitle = typeof window !== "undefined" ? window.__APP_CONFIG__?.app_title?.trim() : "";
 const brand = <Link to="/" className="inline-flex shrink-0 items-center gap-2 whitespace-nowrap text-base font-medium tracking-tight">
-    <span className="size-5 bg-current" style={{ mask: "url(/logo.svg) center / contain no-repeat" }} />无限画布
+    <span className="size-5 bg-current" style={{ mask: "url(/logo.svg) center / contain no-repeat" }} />{configuredAppTitle || "无限画布"}
 </Link>;
 
 type NavigationEntry = Omit<PluginLayoutProps["items"][number], "label"> & {
