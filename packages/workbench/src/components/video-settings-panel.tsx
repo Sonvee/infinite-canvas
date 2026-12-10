@@ -16,6 +16,7 @@ const resolutionOptions = [
     { value: "480", label: "480p" },
     { value: "720", label: "720p" },
     { value: "1080", label: "1080p" },
+    { value: "1440", label: "2K" },
 ];
 
 export const videoResolutionOptions = resolutionOptions.map((item) => ({ value: item.value, label: item.label }));
@@ -108,7 +109,8 @@ export function VideoSettingsPanel({ config, onConfigChange, theme, showTitle = 
 }
 
 export function videoResolutionLabel(value: string) {
-    return `${parseVideoResolution(value)}p`;
+    const resolution = parseVideoResolution(value);
+    return resolution === "1440" ? "2K" : `${resolution}p`;
 }
 
 export function videoSizeLabel(value: string) {

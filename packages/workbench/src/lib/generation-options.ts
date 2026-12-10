@@ -20,7 +20,7 @@ export type GenerationOptions = Record<GenerationOptionCategory, GenerationOptio
 
 const qualityValues = ["auto", "low", "medium", "high", "xhigh", "max"];
 const imageCountValues = ["1", "2", "3", "4", "5", "6"];
-const videoResolutionValues = ["480", "720", "1080"];
+const videoResolutionValues = ["480", "720", "1080", "1440"];
 const audioSpeedValues = ["0.75", "1", "1.25", "1.5"];
 
 const ratioLabel = (value: string) => value === "auto" ? "自动" : value;
@@ -44,7 +44,7 @@ export const generationOptionCatalog: Record<GenerationOptionCategory, { label: 
     },
     videoResolution: {
         label: "视频清晰度",
-        options: videoResolutionValues.map((value) => ({ value, label: `${value}p` })),
+        options: videoResolutionValues.map((value) => ({ value, label: value === "1440" ? "2K" : `${value}p` })),
     },
     videoRatio: {
         label: "视频比例",
