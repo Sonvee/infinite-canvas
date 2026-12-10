@@ -1,7 +1,7 @@
 /// <reference types="vite/client" />
 
 interface Window {
-    __APP_CONFIG__?: { app_title?: string };
+    __APP_CONFIG__?: any;
 }
 
 interface ImportMetaEnv {

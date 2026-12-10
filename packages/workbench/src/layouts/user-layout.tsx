@@ -25,7 +25,7 @@ import { usePluginViewScope } from "@workbench/hooks/use-plugin-view-scope";
 
 declare global {
     interface Window {
-        __APP_CONFIG__?: { app_title?: string };
+        __APP_CONFIG__?: any;
     }
 }
 

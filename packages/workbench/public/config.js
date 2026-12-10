@@ -3,5 +3,8 @@
 window.__RUNTIME_CONFIG__ = window.__RUNTIME_CONFIG__ || {};
 window.__APP_CONFIG__ = {
     app_title: "无限画布",
+    app_show_github: false,
+    app_show_docs: false,
+    app_show_version: false,
 };
 document.title = window.__APP_CONFIG__.app_title || document.title;
