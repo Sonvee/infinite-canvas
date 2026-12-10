@@ -6,5 +6,7 @@ window.__APP_CONFIG__ = {
     app_show_github: false,
     app_show_docs: false,
     app_show_version: false,
+    app_app_url: "https://api.aisove.top",
+    app_show_sponsor: false,
 };
 document.title = window.__APP_CONFIG__.app_title || document.title;
