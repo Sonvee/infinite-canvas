@@ -16,6 +16,7 @@ const videoModeOptions = [
 const resolutionOptions = [
     { value: "480", label: "480p" },
     { value: "720", label: "720p" },
+    { value: "768", label: "768p" },
     { value: "1080", label: "1080p" },
     { value: "1440", label: "2K" },
 ];
