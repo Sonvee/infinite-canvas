@@ -42,6 +42,14 @@
   </tr>
   <tr>
     <td width="190" align="center">
+      <a href="https://modelgo.ai/?utm_source=infinite-canvas&amp;utm_medium=sponsorship&amp;utm_content=readme&amp;campaign_id=infinite-canvas&amp;ad_group_id=readme" target="_blank" rel="noopener noreferrer"><img src="assets/modelgo.svg" width="163" alt="ModelGo"></a>
+    </td>
+    <td>
+      <strong><a href="https://modelgo.ai/?utm_source=infinite-canvas&amp;utm_medium=sponsorship&amp;utm_content=readme&amp;campaign_id=infinite-canvas&amp;ad_group_id=readme" target="_blank" rel="noopener noreferrer">ModelGo</a>｜一个 API Key 调用多款 AI 模型</strong> 🎁 新用户充值最高赠 25 美金！🎨 GPT-Image-2、Nano Banana 3、Seedream 5.5 等图片模型可选，文生图、参考图改图都能做；🎬 Seedance 2.5、MiniMax H3 等视频模型，快速生成创意视频；💡 Seedream 5.0 Flash 文生图限时 $0.0105/张，$1 约出 95 张图；💰 Seedance 2.0 Mini 限时 3.2 折，720P 视频素材约 $0.02/秒；🧧 支持企业开票，支持微信、支付宝等支付方式。<strong>🔔 立即体验：<a href="https://modelgo.ai/?utm_source=infinite-canvas&amp;utm_medium=sponsorship&amp;utm_content=readme&amp;campaign_id=infinite-canvas&amp;ad_group_id=readme" target="_blank" rel="noopener noreferrer">ModelGo官网</a></strong>
+    </td>
+  </tr>
+  <tr>
+    <td width="190" align="center">
       <a href="https://go.apimart.ai/gh-infinite-canvas" target="_blank" rel="noopener noreferrer"><img src="assets/apimart.png" width="163" alt="APIMart"></a>
     </td>
     <td>
@@ -58,10 +66,10 @@
   </tr>
   <tr>
     <td width="190" align="center">
-      <a href="https://metaso.cn/minimax-h3/?s=inf" target="_blank" rel="noopener noreferrer"><img src="assets/metaso.jpg" width="163" alt="秘塔科技"></a>
+      <a href="https://metaso.cn/minimax-h3/?s=infinite" target="_blank" rel="noopener noreferrer"><img src="assets/metaso.jpg" width="163" alt="秘塔科技"></a>
     </td>
     <td>
-      <strong>MiniMax H3 视频生成 API｜秘塔科技</strong> 秘塔科技提供高性价比的 MiniMax H3 视频生成服务：<strong>768P 仅 0.09 元/秒，2K 仅 0.15 元/秒</strong>。支持原生 2K、音画同步，API 兼容 <strong>OpenAI 协议</strong>，同时支持 <strong>ComfyUI</strong>，无需自行部署 GPU。 🎁 通过 <a href="https://metaso.cn/minimax-h3/?s=inf" target="_blank" rel="noopener noreferrer">无限画布专属链接注册</a>，即可领取赠送额度及专属优惠。
+      <strong>MiniMax H3 视频生成 API｜秘塔科技</strong> 秘塔科技提供高性价比的 MiniMax H3 视频生成服务：视频生成 1 分钱一秒，8000 张 GPU 支撑服务，<strong>768P 低至 0.01 元/秒，1080P 低至 0.016 元/秒</strong>。支持直出 30 秒视频，API 兼容 <strong>OpenAI 协议</strong>，同时支持 <strong>ComfyUI</strong>，比本地部署还便宜。 <strong>【HappyWan】限时折扣：5.8 折！</strong> 🎁 通过 <a href="https://metaso.cn/minimax-h3/?s=infinite" target="_blank" rel="noopener noreferrer">专属链接注册</a>，即可享受赠送额度及专属优惠。
     </td>
   </tr>
   <tr>
@@ -91,6 +99,14 @@
     </td>
     <td>
       <strong>H3 视频生成 API｜优云智算</strong> 优云智算提供高性价比的 H3 视频生成服务，涵盖<strong>文生视频、首尾帧及全能参考</strong>。支持最长 <strong>30s</strong> 视频、<strong>4K</strong> 画质，<strong>768P 仅 0.08 元/秒</strong>。支持 API 调用、企业高并发、自助开票。 🎁 通过 <a href="https://www.compshare.cn/video-studio?ytag=GPU_YY_YX_git_infinite-canvas" target="_blank" rel="noopener noreferrer">无限画布专属链接注册</a>，即可领取免费赠送额度。
+    </td>
+  </tr>
+  <tr>
+    <td width="190" align="center">
+      <a href="https://khala.online/" target="_blank" rel="noopener noreferrer"><img src="assets/khala.png" height="80" alt="卡拉 Khala"></a>
+    </td>
+    <td>
+      <strong><a href="https://khala.online/" target="_blank" rel="noopener noreferrer">无限画布 × 卡拉 Khala</a>｜一张画布，一个 Key，让灵感不断线。</strong> 🎨 GPT-Image 系列 0.015 元/张（约 $0.0022/张），首充 10 元可出 720 张！ 🧠 一个 Key 接入 GPT、Claude、DeepSeek、Grok 等主流模型，兼容 OpenAI API，支持多线路自动切换。内置在线生图、生视频及无限画布。 💰 1 元起充，无最低消费，未用充值余额可全额退回。 🏢 企业主体运营 · 对公转账 · 合同签约 · 专票/普票均可开具。👉 <a href="https://khala.online/" target="_blank" rel="noopener noreferrer">立即体验</a>
     </td>
   </tr>
   <tr>
