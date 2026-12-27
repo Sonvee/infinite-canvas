@@ -1,4 +1,6 @@
 import "./random-uuid";
+import { builtinCallScripts } from "@infinite-canvas/model-runtime/call-scripts/builtin";
+import { svVideoScript } from "@infinite-canvas/model-runtime/call-scripts/sv-video";
 import { initializePlugins } from "../services/plugins/runtime";
 import { createBrowserStorage } from "../services/storage/browser";
 import { prepareBrowserStorage } from "../services/storage/browser-stores";
@@ -13,6 +15,9 @@ import { initializeStorageInspection } from "../services/storage-inspection/runt
 import { createBrowserStorageInspection } from "../services/storage-inspection/browser";
 
 export async function startBrowser() {
+    if (!builtinCallScripts.some((script) => script.id === svVideoScript.id)) {
+        builtinCallScripts.push(svVideoScript);
+    }
     await prepareBrowserStorage();
     const storage = createBrowserStorage();
     initializeStorage(storage);
