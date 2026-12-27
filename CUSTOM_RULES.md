@@ -3,6 +3,7 @@
 ## 分支更新同步
 
 - `main` 仅用于通过 GitHub 的 Fork Sync 同步官方上游代码。禁止在本地或远端 `main` 上进行任何定制修改，也禁止将 `custom` 合并回 `main`。定制代码和规则文件都只维护在 `custom`。
+- `custom` 分支仅做 Web 端定制。代码和文档改动应尽量限于当前定制所需的范围，以减少将 `main` 合并到 `custom` 时的冲突。
 - 用户在 GitHub 上对 `main` 完成 Fork Sync 后，AI 应协助将更新合并到 `custom`。先用 `git fetch origin` 获取同步后的 `origin/main`，确认工作区中的现有改动已妥善保留，再在 `custom` 分支执行 `git merge --no-ff --no-commit origin/main`。
 - 同步必须使用 Merge 并保留合并提交，不使用 Rebase、Squash 或 Cherry-pick 替代。遇到冲突时仅在 `custom` 上处理，兼顾官方更新与定制行为；无法确定取舍时，请用户确认。合并结果由用户审查后提交和推送。
 
