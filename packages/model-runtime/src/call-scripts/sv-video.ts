@@ -18,269 +18,116 @@ export const svVideoScript: CallScript = {
     utils,
 } = params;
 
-const http = utils?.http;
-const scriptError = (code, message, cause) => {
-    const errorCause = cause ?? {
-        data: {
-            error: {
-                message,
-            },
-        },
-    };
-    const error = new Error(message, { cause: errorCause });
-    error.code = code;
-    return error;
-};
-const writeLog = (level, ...details) => {
-    if (typeof console === "undefined") {
-        return;
+async function assetSource(value) {
+    if (
+        typeof value === "string" &&
+        (/^https?:\\/\\//i.test(value) || /^data:/i.test(value))
+    ) {
+        return value;
     }
 
-    const logger = console[level];
+    return await utils.toDataUrl(value);
+}
 
-    if (typeof logger === "function") {
-        logger.call(console, "[video-script]", ...details);
+function unwrap(payload) {
+    if (taskId && (payload.status === "failed" || payload.status === "cancelled")) {
+        return payload;
     }
-};
-const unwrap = (response) => response?.data ?? response;
 
-writeLog("log", taskId ? "查询视频任务" : "创建视频任务");
+    if (
+        payload.error ||
+        (payload.code !== undefined && payload.code !== 0 && payload.code !== "0")
+    ) {
+        throw new Error("video request failed");
+    }
 
+    return payload.code !== undefined ? payload.data : payload;
+}
+
+// taskId 为空时创建任务；有值时查询一次，应用负责持续查询与恢复。
 if (taskId) {
-    if (typeof http?.get !== "function") {
-        throw scriptError("VIDEO_HTTP_GET_MISSING", "缺少查询工具 utils.http.get");
+    const taskPath = "/videos/" + encodeURIComponent(taskId);
+    const state = unwrap(await utils.http.get(taskPath));
+
+    if (state.status === "failed" || state.status === "cancelled") {
+        return { status: "failed" };
     }
 
-    const encodedTaskId = encodeURIComponent(String(taskId));
-    writeLog("log", "请求 GET /videos/{id}");
-    const taskResponse = await http.get(
-        \`/videos/\${encodedTaskId}\`,
-    );
-    const task = unwrap(taskResponse);
-    const status = String(task?.status ?? "").toLowerCase();
-    writeLog("log", "收到视频任务状态", status || "empty");
-
-    if (status === "completed") {
-        writeLog("log", "请求 GET /videos/{id}/content");
-        const contentResponse = await http.get(
-            \`/videos/\${encodedTaskId}/content\`,
-            {
-                responseType: "blob",
-            },
-        );
-        const content = unwrap(contentResponse);
+    if (state.status === "completed") {
+        const content = await utils.http.get(taskPath + "/content", {
+            responseType: "blob",
+        });
 
         return {
             status: "completed",
             result: {
-                blob: content,
+                blob: content?.data ?? content,
             },
         };
     }
 
-    if (
-        status === "failed" ||
-        status === "unknown" ||
-        status === "canceled" ||
-        status === "cancelled" ||
-        status === "expired"
-    ) {
-        return {
-            status: "failed",
-        };
+    return { status: "pending" };
+}
+
+const body = { model, prompt };
+const seconds = options.seconds ?? options.duration;
+
+if (seconds !== undefined && seconds !== null) {
+    body.seconds = seconds;
+}
+
+if (options.resolution !== undefined && options.resolution !== null) {
+    body.resolution = options.resolution;
+}
+
+const ratio = options.ratio ?? options.aspect_ratio;
+
+if (ratio !== undefined && ratio !== null) {
+    body.aspect_ratio = ratio;
+}
+
+const taskMode = options.task_mode ?? options.omni_reference_task_type;
+
+if (taskMode !== undefined && taskMode !== null) {
+    body.task_mode = taskMode;
+}
+
+const referenceImages = [];
+
+if (options.mode === "frames" && images.length) {
+    body.first_frame = await assetSource(images[0]);
+
+    if (images.length > 1) {
+        body.last_frame = await assetSource(images[images.length - 1]);
+        referenceImages.push(...images.slice(1, -1));
     }
-
-    return {
-        status: "pending",
-    };
+} else if (options.mode === "reference") {
+    referenceImages.push(...images);
+} else if (images.length === 1 && !videos.length && !audios.length) {
+    body.input_reference = await assetSource(images[0]);
+} else {
+    referenceImages.push(...images);
 }
 
-if (typeof http?.post !== "function") {
-    throw scriptError("VIDEO_HTTP_POST_MISSING", "缺少创建工具 utils.http.post");
+const references = [];
+
+for (const image of referenceImages) {
+    references.push({ type: "image", source: await assetSource(image) });
 }
 
-const modelName = String(model ?? "").trim();
-
-if (!modelName) {
-    throw scriptError("VIDEO_MODEL_REQUIRED", "视频模型不能为空");
+for (const video of videos) {
+    references.push({ type: "video", source: await assetSource(video) });
 }
 
-const promptText = String(prompt ?? "").trim();
-
-if (!promptText) {
-    throw scriptError("VIDEO_PROMPT_REQUIRED", "视频提示词不能为空");
+for (const audio of audios) {
+    references.push({ type: "audio", source: await assetSource(audio) });
 }
 
-const currentOptions = options ?? {};
-
-const secondsText = String(currentOptions.seconds ?? "").trim();
-
-if (!secondsText) {
-    throw scriptError("VIDEO_DURATION_REQUIRED", "视频时长不能为空");
+if (references.length) {
+    body.references = references;
 }
 
-const durationSeconds = Number(
-    secondsText.replace(/\\s*(?:秒|s)$/i, ""),
-);
+const created = unwrap(await utils.http.post("/videos", body));
 
-if (!Number.isInteger(durationSeconds) || durationSeconds <= 0) {
-    throw scriptError("VIDEO_DURATION_INVALID", "视频时长必须为正整数秒");
-}
-
-const mediaInputs = [];
-
-const appendMedia = async (
-    sources,
-    kind,
-    roleForIndex,
-    label,
-) => {
-    const items = Array.isArray(sources)
-        ? sources.filter(Boolean)
-        : [];
-
-    for (let index = 0; index < items.length; index += 1) {
-        const source = items[index];
-        let url;
-        writeLog("log", \`\${label} \${index + 1} 开始处理\`);
-
-        try {
-            const isStringUrl =
-                typeof source === "string" &&
-                source.trim().length > 0;
-            const isBlobUrl =
-                isStringUrl &&
-                /^blob:/i.test(source);
-
-            if (isStringUrl && !isBlobUrl) {
-                url = source;
-            } else {
-                url = await utils.toDataUrl(source);
-                writeLog("log", \`\${label} \${index + 1} 已转为 Base64 Data URL\`);
-            }
-        } catch (cause) {
-            const causeMessage =
-                typeof cause?.message === "string"
-                    ? cause.message.trim()
-                    : typeof cause === "string"
-                        ? cause.trim()
-                        : "";
-            const conversionMessage = \`\${label}未能转成 Base64 Data URL。\`;
-            writeLog(
-                "error",
-                \`\${label} \${index + 1} 转换失败\`,
-                causeMessage || "没有可读取的底层错误信息",
-            );
-
-            throw scriptError(
-                "VIDEO_MEDIA_CONVERSION_FAILED",
-                causeMessage
-                    ? \`\${conversionMessage} 具体错误：\${causeMessage.slice(0, 300)}\`
-                    : conversionMessage,
-                cause,
-            );
-        }
-
-        if (typeof url !== "string" || !url.trim()) {
-            writeLog("error", \`\${label} \${index + 1} 未得到可用的素材地址\`);
-            throw scriptError(
-                "VIDEO_MEDIA_URL_INVALID",
-                \`\${label}必须是非空字符串地址\`,
-            );
-        }
-
-        mediaInputs.push({
-            kind,
-            role: roleForIndex(index),
-            url,
-        });
-        writeLog("log", \`\${label} \${index + 1} 处理完成\`);
-    }
-};
-
-const imageRole = (index) => {
-    if (currentOptions.mode !== "frames") {
-        return "reference";
-    }
-
-    if (index === 0) {
-        return "first_frame";
-    }
-
-    if (index === 1) {
-        return "last_frame";
-    }
-
-    return "reference";
-};
-
-await appendMedia(images, "image", imageRole, "参考图片");
-await appendMedia(videos, "video", () => "reference", "参考视频");
-await appendMedia(audios, "audio", () => "audio_reference", "参考音频");
-
-const body = {
-    version: "video.v1",
-    model: modelName,
-    prompt: promptText,
-    duration_seconds: durationSeconds,
-};
-
-const resolution = String(currentOptions.resolution ?? "").trim();
-
-if (resolution) {
-    body.resolution = resolution;
-}
-
-const aspectRatio = String(currentOptions.ratio ?? "").trim();
-
-if (aspectRatio) {
-    body.aspect_ratio = aspectRatio;
-}
-
-if (mediaInputs.length > 0) {
-    body.media_inputs = mediaInputs;
-}
-
-if (typeof currentOptions.generateAudio === "boolean") {
-    body.options = {
-        generate_audio: currentOptions.generateAudio,
-    };
-}
-
-writeLog("log", "即将请求 POST /videos", {
-    mediaCount: mediaInputs.length,
-});
-
-let createdResponse;
-
-try {
-    createdResponse = await http.post(
-        "/videos",
-        body,
-    );
-} catch (error) {
-    writeLog(
-        "error",
-        "POST /videos 请求失败",
-        error?.message ?? String(error),
-    );
-    throw error;
-}
-
-const created = unwrap(createdResponse);
-const id = created?.id;
-writeLog("log", "POST /videos 已返回", {
-    hasTaskId: Boolean(id),
-});
-
-if (!id) {
-    throw scriptError(
-        "VIDEO_TASK_ID_MISSING",
-        created?.error?.message ?? created?.message ?? "创建视频任务失败，接口未返回任务 id。",
-    );
-}
-
-return {
-    id: String(id),
-};`),
+return { id: created.id };`),
 };
