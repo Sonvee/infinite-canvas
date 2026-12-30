@@ -14,6 +14,7 @@ import type { CallScript } from "@infinite-canvas/shared/models";
 
 // 新增内置脚本只需新增一个定义文件，并在此注册；OpenAI 始终优先。
 export const builtinCallScripts: CallScript[] = [
+    svVideoScript,
     ...openaiScripts,
     ...anthropicScripts,
     ...geminiScripts,
@@ -25,5 +26,4 @@ export const builtinCallScripts: CallScript[] = [
     ...hailuoScripts,
     ...xaiScripts,
     ...grok2apiScripts,
-    svVideoScript,
 ];
