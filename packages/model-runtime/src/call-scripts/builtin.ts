@@ -12,7 +12,7 @@ import { grok2apiScripts } from "./grok2api.js";
 import { svVideoScript } from "./sv-video.js";
 import type { CallScript } from "@infinite-canvas/shared/models";
 
-// 新增内置脚本只需新增一个定义文件，并在此注册；OpenAI 始终优先。
+// 内置脚本排在插件和用户脚本前，sv-video 是默认视频脚本。
 export const builtinCallScripts: CallScript[] = [
     svVideoScript,
     ...openaiScripts,
