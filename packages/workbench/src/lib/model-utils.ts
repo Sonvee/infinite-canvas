@@ -1,17 +1,27 @@
 import type { ModelCapability } from "@infinite-canvas/shared/models";
 
-const VIDEO_KEYWORDS = ["video", "sora", "veo", "kling", "hailuo", "seedance", "vidu", "runway", "luma", "pixverse", "gemini-omni", "即梦", "可灵", "海螺"];
-const AUDIO_KEYWORDS = ["audio", "tts", "speech", "voice", "music", "sound", "suno", "lyria"];
-const IMAGE_KEYWORDS = ["seedream", "gpt-image", "image", "dall-e", "dalle", "imagen", "flux", "sdxl", "stable-diffusion", "midjourney", "t2i", "i2i", "nano-banana", "nano_banana", "nano banana", "nanobanana"];
+const DEFAULT_MODEL_KEYWORDS = {
+    video: ["video", "sora", "veo", "kling", "hailuo", "seedance", "vidu", "runway", "luma", "pixverse", "gemini-omni", "happywan", "magi2", "minimax-h3", "即梦", "可灵", "海螺"],
+    audio: ["audio", "tts", "speech", "voice", "music", "sound", "suno", "lyria"],
+    image: ["seedream", "gpt-image", "image", "dall-e", "dalle", "imagen", "flux", "sdxl", "stable-diffusion", "midjourney", "t2i", "i2i", "nano-banana", "nano_banana", "nano banana", "nanobanana"],
+};
+
+function modelKeywords(capability: keyof typeof DEFAULT_MODEL_KEYWORDS) {
+    const configured = typeof window === "undefined" ? undefined : window.__APP_CONFIG__?.app_model_keywords?.[capability];
+    if (!Array.isArray(configured)) return DEFAULT_MODEL_KEYWORDS[capability];
+    return configured
+        .filter((keyword): keyword is string => typeof keyword === "string" && keyword.trim() !== "")
+        .map((keyword) => keyword.trim().toLowerCase());
+}
 
 /**
  * 按名称预选新增模型的用途，保存后的用途由用户选择决定。
  */
 export function guessCapability(name: string): ModelCapability {
     const value = name.toLowerCase();
-    if (VIDEO_KEYWORDS.some((keyword) => value.includes(keyword))) return "video";
-    if (AUDIO_KEYWORDS.some((keyword) => value.includes(keyword))) return "audio";
-    if (IMAGE_KEYWORDS.some((keyword) => value.includes(keyword))) return "image";
+    if (modelKeywords("video").some((keyword) => value.includes(keyword))) return "video";
+    if (modelKeywords("audio").some((keyword) => value.includes(keyword))) return "audio";
+    if (modelKeywords("image").some((keyword) => value.includes(keyword))) return "image";
     if (/(?:^|[\/_-])wanx?\d/.test(value)) return "video";
     return "text";
 }
