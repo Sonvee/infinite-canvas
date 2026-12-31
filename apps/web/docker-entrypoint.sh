@@ -1,9 +1,7 @@
 #!/bin/sh
 set -e
 
-# Executed automatically by the official nginx image entrypoint through /docker-entrypoint.d/*.sh before nginx starts.
-# Append analytics runtime settings to the static config.js. Each analytics provider has an independent variable;
-# unset providers remain disabled, load no scripts, and send no external requests. Multiple providers may be enabled together.
+# Write public runtime settings to the static config.js, then start the Web server.
 
 # GA4 and Baidu IDs contain only letters, numbers, and hyphens. Remove other characters
 # so quotes and similar values cannot break the JavaScript strings in config.js as a defense-in-depth measure.
@@ -13,10 +11,19 @@ sanitize_id() {
 
 GA4_ID=$(sanitize_id "${ANALYTICS_GA4_ID:-}")
 BAIDU_ID=$(sanitize_id "${ANALYTICS_BAIDU_ID:-}")
+OBJECT_STORAGE_SERVER_MANAGED=false
+if [ -n "${OBJECT_STORAGE_ENDPOINT:-}" ] && [ -n "${OBJECT_STORAGE_REGION:-}" ] && [ -n "${OBJECT_STORAGE_BUCKET:-}" ] \
+    && [ -n "${OBJECT_STORAGE_ACCESS_KEY_ID:-}" ] && [ -n "${OBJECT_STORAGE_SECRET_ACCESS_KEY:-}" ] \
+    && [ -n "${OBJECT_STORAGE_PUBLIC_BASE_URL:-}" ]; then
+    OBJECT_STORAGE_SERVER_MANAGED=true
+fi
 
-cat >> /usr/share/nginx/html/config.js <<EOF
+cat >> "${WEB_ROOT:-/app/web}/config.js" <<EOF
 window.__RUNTIME_CONFIG__ = {
   ANALYTICS_GA4_ID: "${GA4_ID}",
-  ANALYTICS_BAIDU_ID: "${BAIDU_ID}"
+  ANALYTICS_BAIDU_ID: "${BAIDU_ID}",
+  OBJECT_STORAGE_SERVER_MANAGED: ${OBJECT_STORAGE_SERVER_MANAGED}
 };
 EOF
+
+exec "$@"

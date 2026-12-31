@@ -8,12 +8,20 @@ COPY . .
 RUN --mount=type=cache,target=/pnpm/store pnpm install --frozen-lockfile --ignore-scripts --store-dir=/pnpm/store
 RUN pnpm --filter @infinite-canvas/web build
 
-# 运行镜像：只启动静态前端，AI 请求由浏览器前台直连用户自己的接口。
-FROM nginx:1.27-alpine
+# 运行 Web 静态页面与服务端对象存储上传接口。
+FROM node:24-bookworm-slim
 
-COPY --from=web-build /app/apps/web/dist /usr/share/nginx/html
-COPY nginx.conf /etc/nginx/conf.d/default.conf
-COPY apps/web/docker-entrypoint.sh /docker-entrypoint.d/40-runtime-config.sh
-RUN chmod +x /docker-entrypoint.d/40-runtime-config.sh
+WORKDIR /app
+COPY --from=web-build /app/node_modules ./node_modules
+COPY --from=web-build /app/packages/server ./packages/server
+COPY --from=web-build /app/packages/model-runtime ./packages/model-runtime
+COPY --from=web-build /app/packages/shared ./packages/shared
+COPY --from=web-build /app/apps/web/dist ./web
+COPY apps/web/docker-entrypoint.sh ./docker-entrypoint.sh
+RUN chmod +x ./docker-entrypoint.sh
 
+ENV WEB_ROOT=/app/web
 EXPOSE 3000
+
+ENTRYPOINT ["/app/docker-entrypoint.sh"]
+CMD ["node", "--import", "tsx", "packages/server/src/web-server.ts"]

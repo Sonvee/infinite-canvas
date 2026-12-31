@@ -9,4 +9,8 @@ export type RuntimeConfig = {
      * 百度统计站点 ID。
      */
     ANALYTICS_BAIDU_ID?: string;
+    /**
+     * Web 部署是否由服务端统一管理对象存储。
+     */
+    OBJECT_STORAGE_SERVER_MANAGED?: boolean;
 };

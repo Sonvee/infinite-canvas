@@ -1,6 +1,7 @@
 import { Input } from "@infinite-canvas/plugin-sdk/ui/input";
 import type { ObjectStorageConfig } from "@infinite-canvas/shared/object-storage";
 import { useWorkspaceConfigStore } from "@workbench/stores/use-workspace-config-store";
+import { isServerManagedObjectStorage } from "@workbench/services/object-storage-config";
 import { SettingsNetworkSwitch, SettingsPasswordInput } from "./settings-network-controls";
 import "./config-network.css";
 
@@ -16,6 +17,12 @@ const fields: { key: Exclude<keyof ObjectStorageConfig, "forcePathStyle">; label
 export function ConfigObjectStorage() {
     const storage = useWorkspaceConfigStore((state) => state.objectStorage);
     const update = useWorkspaceConfigStore((state) => state.updateObjectStorage);
+    if (isServerManagedObjectStorage()) {
+        return <div className="settings-network generation-workspace-controls">
+            <p className="mb-4 text-sm opacity-65">对象存储由服务器统一配置。需要公开链接的调用方式会将素材上传到服务器配置的 S3 兼容存储，服务器密钥不会下发到浏览器。</p>
+            <p className="text-sm opacity-65">公开访问地址必须允许模型服务读取文件。上传的参考素材需在存储服务中自行管理。</p>
+        </div>;
+    }
     return (
         <div className="settings-network generation-workspace-controls">
             <p className="mb-4 text-sm opacity-65">需要公开链接的调用方式会将本地参考素材上传到这里；已有公开链接直接使用。支持 S3 兼容存储，包括 TOS、R2、MinIO。</p>

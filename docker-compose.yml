@@ -5,7 +5,14 @@ services:
     ports:
       - "3000:3000"
     restart: unless-stopped
-    # 统计分析（可选，默认关闭）。每家一个独立变量，填了谁就启用谁，可同时启用多家：
+    # 可选服务器配置。对象存储设置后，Web 端由服务器代为上传素材；统计分析变量可单独启用：
     # environment:
-    #   ANALYTICS_GA4_ID: G-XXXXXXXXXX                    # Google Analytics 4 衡量 ID
-    #   ANALYTICS_BAIDU_ID: xxxxxxxxxxxxxxxxxxxxxxxxxxxx   # 百度统计站点 ID
+    #   ANALYTICS_GA4_ID: G-XXXXXXXXXX
+    #   ANALYTICS_BAIDU_ID: xxxxxxxxxxxxxxxxxxxxxxxxxxxx
+    #   OBJECT_STORAGE_ENDPOINT: https://s3.example.com
+    #   OBJECT_STORAGE_REGION: cn-beijing
+    #   OBJECT_STORAGE_BUCKET: infinite-canvas
+    #   OBJECT_STORAGE_ACCESS_KEY_ID: your-access-key
+    #   OBJECT_STORAGE_SECRET_ACCESS_KEY: your-secret-key
+    #   OBJECT_STORAGE_PUBLIC_BASE_URL: https://media.example.com
+    #   OBJECT_STORAGE_FORCE_PATH_STYLE: "true"
